@@ -1,44 +1,74 @@
-# EEG Sleep–Wake Classification with Machine Learning
+<h1 align="center">EEG Sleep–Wake State Classification</h1>
 
-Classifying 30-second EEG epochs as **Wake** or **Sleep** on the public [Sleep-EDF Expanded](https://physionet.org/content/sleep-edfx/1.0.0/) dataset, comparing classical machine-learning models on spectral features with deep-learning models on the raw signal.
+<p align="center">
+  Classifying 30-second EEG epochs as <b>Wake</b> or <b>Sleep</b> on the public Sleep-EDF dataset,<br>
+  comparing classical machine learning on spectral features with deep learning on the raw signal.
+</p>
 
-<p>
+<p align="center">
   <img src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch">
   <img src="https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white" alt="scikit-learn">
   <img src="https://img.shields.io/badge/MNE-EEG-4B8BBE" alt="MNE">
+  <img src="https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white" alt="Jupyter">
 </p>
+
+<p align="center">
+  <a href="#results-at-a-glance">Results</a> ·
+  <a href="#method">Method</a> ·
+  <a href="#detailed-results">Detailed results</a> ·
+  <a href="#notebooks">Notebooks</a> ·
+  <a href="#running-the-code">Running</a> ·
+  <a href="docs/report_el.pdf">Report (PDF)</a>
+</p>
+
+---
 
 Semester project for the course *Measurements and Control in Biomedical Technology*, School of Electrical and Computer Engineering, National Technical University of Athens (January 2026).
 
-## Highlights
+Telling wake from sleep is the first step of automatic sleep scoring, which today is mostly done by hand by experts. This project builds the full pipeline, from raw polysomnography recordings to trained classifiers, and compares **13 models**: 10 classical classifiers on hand-crafted spectral features and 3 neural networks that learn directly from the EEG signal.
 
-- **End-to-end EEG pipeline**: loading PSG recordings and hypnograms, channel selection, band-pass filtering, 30 s epoching and Welch spectral features.
-- **13 models compared**: SVM (linear and RBF), Decision Tree, Random Forest, Gradient Boosting, AdaBoost, Naive Bayes, MLP, kNN, Logistic Regression, plus CNN, Transformer and GRU networks in PyTorch.
-- **Subject-independent evaluation**: no subject appears in both training and test data, so the scores measure generalization to new people.
-- **Best results**: GRU with **97.7% accuracy** (AUROC 0.997) on held-out subjects; MLP, SVM and kNN reach about **95% accuracy** (Cohen's κ ≈ 0.88) with 5-fold group cross-validation.
+## Results at a glance
 
-## Pipeline
+| | Best model | Accuracy | Other metrics | Evaluation |
+|---|---|---|---|---|
+| **Classical ML** | MLP | **95.3%** | Cohen's κ 0.88 | 5-fold cross-validation, grouped by recording |
+| **Deep learning** | GRU on CNN embeddings | **97.7%** | AUROC 0.997 · F1 0.963 | held-out test recordings |
+
+<p align="center">
+  <img src="docs/figures/svm_confusion_matrices.png" alt="Linear and RBF SVM confusion matrices summed over the 5 folds" width="560">
+  <img src="docs/figures/gru_confusion_matrix_test.png" alt="GRU confusion matrix on the test set" width="300">
+</p>
+<p align="center"><sub>Left: linear and RBF SVM, confusion matrices summed over 5 folds. Right: GRU on the held-out test set (~61,000 epochs).</sub></p>
+
+## Method
 
 ```
 Sleep-EDF PSG recordings + hypnograms
         │
-        ├─ Channel selection: EEG Fpz–Cz and Pz–Oz
+        ├─ Channels: EEG Fpz–Cz and Pz–Oz (100 Hz)
         ├─ Band-pass filter 0.5–30 Hz
-        ├─ 30 s epochs, labels: Wake (W) vs Sleep (N1, N2, N3, N4, REM); unknown stages removed
+        ├─ 30 s epochs · labels: Wake (W) vs Sleep (N1, N2, N3, N4, REM) · unknown stages removed
         │
-        ├──► Classical ML: Welch PSD → band power features (δ, θ, α, ...) → standardization
-        │      → 10 classifiers, 5-fold GroupKFold cross-validation by subject
+        ├──► Classical ML
+        │      Welch PSD → band power per epoch (δ 0.5–4, θ 4–8, α 8–13, β 13–30 Hz) → standardization
+        │      → SVM, trees, boosting, Naive Bayes, MLP, kNN, Logistic Regression
+        │      → 5-fold GroupKFold
         │
-        └──► Deep learning: raw 2-channel epochs
+        └──► Deep learning (PyTorch)
+               raw 2-channel epochs (2 × 3000 samples)
                → CNN encoder per epoch
                → Transformer / GRU over sequences of neighbouring epochs
-               → train / validation / test split by subject, early stopping
+               → 70 / 15 / 15 split by recording · early stopping on validation F1
 ```
 
-## Results
+**Evaluation choices**
+- **Grouped splits.** All epochs of a recording stay on the same side of every split, so a model is never tested on a night it has seen during training. The SVM notebook uses one night from each of 10 different subjects, so its folds are also subject-independent.
+- **Metrics beyond accuracy.** About 70% of the epochs are Wake, so we also report Cohen's κ, balanced accuracy, F1 and AUROC.
 
-### Classical models: 10 subjects, ~27,600 epochs, 5-fold GroupKFold (mean ± std)
+## Detailed results
+
+### Classical models: 10 recordings, ~27,600 epochs, 5-fold GroupKFold (mean ± std)
 
 | Model | Accuracy | Cohen's κ |
 |---|---|---|
@@ -52,7 +82,7 @@ Sleep-EDF PSG recordings + hypnograms
 | AdaBoost | 0.906 ± 0.054 | 0.767 ± 0.178 |
 | Gaussian Naive Bayes | 0.732 ± 0.105 | 0.456 ± 0.156 |
 
-### Deep learning: 152 recordings, split by subject 106 / 23 / 23 (test set)
+### Deep learning: 152 recordings, 106 / 23 / 23 split by recording (test set)
 
 | Model | Accuracy | Balanced accuracy | F1 | AUROC |
 |---|---|---|---|---|
@@ -60,39 +90,42 @@ Sleep-EDF PSG recordings + hypnograms
 | Transformer (on CNN embeddings) | 0.975 | 0.973 | 0.961 | 0.997 |
 | CNN | 0.973 | 0.974 | 0.957 | 0.995 |
 
+<details>
+<summary><b>Confusion matrices of the tree-based models</b></summary>
+<br>
 <p align="center">
   <img src="docs/figures/tree_models_confusion_matrices.png" alt="Mean confusion matrices of the tree-based models over 5 folds" width="650">
 </p>
+</details>
 
-**Observations**
-- Most models perform well, which shows that band power in a few frequency bands already separates wake from sleep effectively.
-- Performance varies between folds because of differences between subjects; one fold is clearly harder for every model.
-- The networks converge within a few epochs. Sequence models (Transformer, GRU) that see neighbouring epochs give a small further gain over the single-epoch CNN.
+### Key findings
+- **Simple spectral features go a long way.** Band power in four frequency bands is enough for most classical models to reach about 95% accuracy, and even a linear SVM does well.
+- **Context helps the networks.** The Transformer and GRU, which look at neighbouring epochs, improve slightly on the single-epoch CNN.
+- **Recordings differ.** One fold is clearly harder for every classical model, which shows how much performance depends on the individual recording.
+- **Naive Bayes performs worst**: it often labels wake epochs as sleep, which lowers its recall for the Wake class.
 
-## Repository structure
+### Future work
+- Full sleep staging (W, N1, N2, N3, REM) instead of binary Wake/Sleep.
+- Adding EOG and EMG channels.
+- Strict subject-level splits for all models, using both nights of each subject on the same side.
+- Robustness to noisy or artefact-heavy recordings.
 
-```
-├── notebooks/
-│   ├── 01_svm.ipynb
-│   ├── 02_trees_and_boosting.ipynb
-│   ├── 03_naive_bayes_and_mlp.ipynb
-│   ├── 04_knn_and_logistic_regression.ipynb
-│   └── 05_neural_networks_cnn_transformer_gru.ipynb
-├── docs/
-│   ├── report_el.pdf      # full project report (in Greek)
-│   ├── slides_el.pdf      # presentation (in Greek)
-│   └── figures/
-└── requirements.txt
-```
+## Notebooks
 
-The notebooks keep their outputs, so the results and plots can be viewed directly on GitHub. Code comments are partly in Greek.
+| Notebook | Models |
+|---|---|
+| [`01_svm.ipynb`](notebooks/01_svm.ipynb) | Linear SVM, RBF SVM |
+| [`02_trees_and_boosting.ipynb`](notebooks/02_trees_and_boosting.ipynb) | Decision Tree, Random Forest, Gradient Boosting, AdaBoost |
+| [`03_naive_bayes_and_mlp.ipynb`](notebooks/03_naive_bayes_and_mlp.ipynb) | Gaussian Naive Bayes, MLP |
+| [`04_knn_and_logistic_regression.ipynb`](notebooks/04_knn_and_logistic_regression.ipynb) | kNN, Logistic Regression |
+| [`05_neural_networks_cnn_transformer_gru.ipynb`](notebooks/05_neural_networks_cnn_transformer_gru.ipynb) | CNN, Transformer, GRU |
 
-## Running the notebooks
+The notebooks keep their outputs, so all results and plots can be viewed directly on GitHub. Code comments are partly in Greek. The full report and slides (in Greek) are in [`docs/`](docs/).
+
+## Running the code
 
 - **Notebooks 01–04** were developed in Google Colab and download the recordings they need from PhysioNet automatically (with MNE or `wget`).
 - **Notebook 05** was run on Kaggle with a GPU, using the Sleep-EDF Cassette dataset attached at `/kaggle/input/physiobank-database-sleep-edfx-cassette`. To run it elsewhere, download the dataset and change `DATA_DIR`.
-
-To run them locally:
 
 ```bash
 git clone https://github.com/MichailFra/eeg-sleep-wake-state-classification.git
@@ -103,7 +136,7 @@ jupyter notebook notebooks/
 
 ## Dataset
 
-[Sleep-EDF Database Expanded](https://physionet.org/content/sleep-edfx/1.0.0/) (Sleep Cassette subset), PhysioNet. The data is not included in this repository.
+[Sleep-EDF Database Expanded](https://physionet.org/content/sleep-edfx/1.0.0/), Sleep Cassette subset, from PhysioNet. The data is not included in this repository.
 
 > Kemp B., Zwinderman A. H., Tuk B., Kamphuisen H. A. C., Oberyé J. J. L. *Analysis of a sleep-dependent neuronal feedback loop: the slow-wave microcontinuity of the EEG.* IEEE Transactions on Biomedical Engineering 47(9):1185–1194, 2000.
 >
