@@ -1,8 +1,7 @@
 <h1 align="center">EEG Sleep–Wake State Classification</h1>
 
 <p align="center">
-  Classifying 30-second EEG epochs as <b>Wake</b> or <b>Sleep</b> on the public Sleep-EDF dataset,<br>
-  comparing classical machine learning on spectral features with deep learning on the raw signal.
+  Wake/Sleep state classification of EEG signals (Sleep-EDF) with classical ML and CNN/Transformer networks
 </p>
 
 <p align="center">
@@ -26,7 +25,8 @@
 
 Semester project for the course *Measurements and Control in Biomedical Technology*, School of Electrical and Computer Engineering, National Technical University of Athens (January 2026).
 
-Telling wake from sleep is the first step of automatic sleep scoring, which today is mostly done by hand by experts. This project builds the full pipeline, from raw polysomnography recordings to trained classifiers, and compares **13 models**: 10 classical classifiers on hand-crafted spectral features and 3 neural networks that learn directly from the EEG signal.
+- **Preprocessing:** an EEG dataset of 10 recordings with ~27,600 30-second epochs in total, using signal filtering and spectral feature extraction with Welch's method, in Python.
+- **Models:** trained 10 classical ML algorithms and 3 neural networks (CNN, Transformer, GRU), evaluated with grouped 5-fold cross-validation and a held-out test set, and compared their performance using appropriate evaluation metrics (accuracy, Cohen's κ, F1, AUROC).
 
 ## Results at a glance
 
