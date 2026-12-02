@@ -1,0 +1,16 @@
+# Data (download from PhysioNet, see README)
+data/
+*.edf
+*.npz
+*.npy
+
+# Model checkpoints
+*.pt
+*.pth
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
