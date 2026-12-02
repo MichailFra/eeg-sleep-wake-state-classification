@@ -36,10 +36,10 @@ Semester project for the course *Measurements and Control in Biomedical Technolo
 | **Deep learning** | GRU on CNN embeddings | **97.7%** | AUROC 0.997 · F1 0.963 | held-out test recordings |
 
 <p align="center">
-  <img src="docs/figures/svm_confusion_matrices.png" alt="Linear and RBF SVM confusion matrices summed over the 5 folds" width="560">
-  <img src="docs/figures/gru_confusion_matrix_test.png" alt="GRU confusion matrix on the test set" width="300">
+  <img src="docs/figures/mlp_confusion_matrix.png" alt="MLP confusion matrix summed over the 5 folds" width="330">
+  <img src="docs/figures/gru_confusion_matrix_test.png" alt="GRU confusion matrix on the test set" width="370">
 </p>
-<p align="center"><sub>Left: linear and RBF SVM, confusion matrices summed over 5 folds. Right: GRU on the held-out test set (~61,000 epochs).</sub></p>
+<p align="center"><sub>The best model of each family. Left: MLP, confusion matrix summed over the 5 folds. Right: GRU on the held-out test set (~61,000 epochs).<br>Confusion matrices for all 13 models are under <a href="#confusion-matrices-for-all-models">Detailed results</a>.</sub></p>
 
 ## Method
 
@@ -90,11 +90,35 @@ Sleep-EDF PSG recordings + hypnograms
 | Transformer (on CNN embeddings) | 0.975 | 0.973 | 0.961 | 0.997 |
 | CNN | 0.973 | 0.974 | 0.957 | 0.995 |
 
+### Confusion matrices for all models
+
 <details>
-<summary><b>Confusion matrices of the tree-based models</b></summary>
+<summary><b>Show all 13 confusion matrices</b> (click to expand)</summary>
 <br>
+
+**SVM (linear and RBF)**, summed over 5 folds
+<p align="center"><img src="docs/figures/svm_confusion_matrices.png" alt="Linear and RBF SVM confusion matrices" width="620"></p>
+
+**Decision Tree, Random Forest, Gradient Boosting, AdaBoost**, mean over 5 folds
+<p align="center"><img src="docs/figures/tree_models_confusion_matrices.png" alt="Tree-based models confusion matrices" width="620"></p>
+
+**Naive Bayes and MLP**, summed over 5 folds
 <p align="center">
-  <img src="docs/figures/tree_models_confusion_matrices.png" alt="Mean confusion matrices of the tree-based models over 5 folds" width="650">
+  <img src="docs/figures/naive_bayes_confusion_matrix.png" alt="Naive Bayes confusion matrix" width="300">
+  <img src="docs/figures/mlp_confusion_matrix.png" alt="MLP confusion matrix" width="300">
+</p>
+
+**kNN and Logistic Regression**, summed over 5 folds
+<p align="center">
+  <img src="docs/figures/knn_confusion_matrix.png" alt="kNN confusion matrix" width="300">
+  <img src="docs/figures/logistic_regression_confusion_matrix.png" alt="Logistic Regression confusion matrix" width="340">
+</p>
+
+**CNN, Transformer, GRU**, test set
+<p align="center">
+  <img src="docs/figures/cnn_confusion_matrix_test.png" alt="CNN confusion matrix" width="280">
+  <img src="docs/figures/transformer_confusion_matrix_test.png" alt="Transformer confusion matrix" width="280">
+  <img src="docs/figures/gru_confusion_matrix_test.png" alt="GRU confusion matrix" width="280">
 </p>
 </details>
 
