@@ -63,7 +63,7 @@ Sleep-EDF PSG recordings + hypnograms
 ```
 
 **Evaluation choices**
-- **Grouped splits.** All epochs of a recording stay on the same side of every split, so a model is never tested on a night it has seen during training. The SVM notebook uses one night from each of 10 different subjects, so its folds are also subject-independent.
+- **Grouped splits.** All epochs of a recording stay on the same side of every split, so a model is never tested on a night it has seen during training. The SVM notebook uses one night from each of 10 different subjects, so its folds are also subject-independent. In the other notebooks, the two nights of the same subject can fall on different sides of a split.
 - **Metrics beyond accuracy.** About 70% of the epochs are Wake, so we also report Cohen's κ, balanced accuracy, F1 and AUROC.
 
 ## Detailed results
